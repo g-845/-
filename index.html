@@ -114,12 +114,125 @@
       }
     }
 
+    /* Стилі для БЖВ */
+    .macros-container {
+      margin-top: 20px;
+      padding: 16px;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+
+    .macros-title {
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 12px;
+      color: #2c3e50;
+    }
+
+    .macro-chart {
+      position: relative;
+      width: 150px;
+      height: 150px;
+      margin: 0 auto 20px;
+    }
+
+    .macro-chart .ring {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: conic-gradient(
+        #e74c3c 0% 30%,        /* Білки — 30% */
+        #3498db 30% 80%,       /* Вуглеводи — 50% (30+50=80) */
+        #f39c12 80% 100%       /* Жири — 20% (80+20=100) */
+      );
+      border: 12px solid #fff;
+    }
+
+    .macro-chart .center {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 24px;
+      font-weight: bold;
+      color: #2c3e50;
+    }
+
+    .macro-list {
+      list-style: none;
+      text-align: left;
+      margin-top: 10px;
+    }
+
+    .macro-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid #eee;
+    }
+
+    .macro-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .macro-name::before {
+      content: '';
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .macro-name.protein {
+      color: #e74c3c;
+    }
+    .macro-name.protein::before {
+      background: #e74c3c;
+    }
+
+    .macro-name.carbs {
+      color: #3498db;
+    }
+    .macro-name.carbs::before {
+      background: #3498db;
+    }
+
+    .macro-name.fats {
+      color: #f39c12;
+    }
+    .macro-name.fats::before {
+      background: #f39c12;
+    }
+
+    .macro-values {
+      text-align: right;
+      color: #7f8c8d;
+    }
+
+    .macro-values strong {
+      color: #2c3e50;
+      font-weight: 600;
+    }
+
     @media (max-width: 480px) {
       .container {
         padding: 24px;
       }
       h1 {
         font-size: 24px;
+      }
+      .macro-chart {
+        width: 120px;
+        height: 120px;
+      }
+      .macro-chart .center {
+        font-size: 20px;
       }
     }
   </style>
@@ -176,8 +289,43 @@
       }
 
       const calories = Math.round(bmr * activity);
+
+      // Розрахунок БЖВ (без волокон)
+      const proteinPercent = 0.30; // 30%
+      const carbsPercent = 0.50;   // 50%
+      const fatsPercent = 0.20;    // 20%
+
+      const proteinGrams = Math.round((calories * proteinPercent) / 4);  // 4 ккал/г
+      const carbsGrams = Math.round((calories * carbsPercent) / 4);     // 4 ккал/г
+      const fatsGrams = Math.round((calories * fatsPercent) / 9);       // 9 ккал/г
+
       const resultDiv = document.getElementById('result');
-      resultDiv.innerHTML = `Ваша добова норма: <strong>${calories.toLocaleString()} ккал</strong>`;
+      resultDiv.innerHTML = `
+        <div style="font-size: 24px; font-weight: bold; margin-bottom: 10px;">
+          Ваша добова норма: <strong>${calories.toLocaleString()} ккал</strong>
+        </div>
+        <div class="macros-container">
+          <div class="macros-title">Рекомендоване співвідношення БЖВ</div>
+          <div class="macro-chart">
+            <div class="ring"></div>
+            <div class="center">${calories}</div>
+          </div>
+          <ul class="macro-list">
+            <li class="macro-item">
+              <span class="macro-name protein">Білки</span>
+              <span class="macro-values"><strong>${proteinGrams} г</strong> • ${Math.round(proteinPercent * 100)}%</span>
+            </li>
+            <li class="macro-item">
+              <span class="macro-name carbs">Вуглеводи</span>
+              <span class="macro-values"><strong>${carbsGrams} г</strong> • ${Math.round(carbsPercent * 100)}%</span>
+            </li>
+            <li class="macro-item">
+              <span class="macro-name fats">Жири</span>
+              <span class="macro-values"><strong>${fatsGrams} г</strong> • ${Math.round(fatsPercent * 100)}%</span>
+            </li>
+          </ul>
+        </div>
+      `;
       resultDiv.style.display = 'block';
     });
   </script>
